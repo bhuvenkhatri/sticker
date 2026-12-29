@@ -106,7 +106,7 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600;font-size:14px}
 &lt;div class=&quot;g2&quot;&gt;&lt;label&gt;Digits&lt;input id=&quot;digits&quot; type=&quot;number&quot; value=&quot;3&quot;&gt;&lt;/label&gt;&lt;label&gt;How many&lt;input id=&quot;count&quot; type=&quot;number&quot; value=&quot;65&quot;&gt;&lt;/label&gt;&lt;/div&gt;
 &lt;label&gt;Extra lines under the number (optional, up to 5, one per line)&lt;textarea id=&quot;line2&quot; style=&quot;min-height:70px&quot; placeholder=&quot;Shelf A&amp;#10;Row 2&quot;&gt;&lt;/textarea&gt;&lt;/label&gt;
 &lt;/div&gt;
-&lt;div id=&quot;listBox&quot; style=&quot;display:none&quot;&gt;&lt;label&gt;Text (use &lt;b&gt;|&lt;/b&gt; to split into up to 6 lines)&lt;textarea id=&quot;list&quot; placeholder=&quot;KD001&amp;#10;Ram Kumar | Ajmer&amp;#10;...&quot;&gt;&lt;/textarea&gt;&lt;/label&gt;&lt;div id=&quot;lineOpts&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div id=&quot;listBox&quot; style=&quot;display:none&quot;&gt;&lt;label&gt;Text (use &lt;b&gt;|&lt;/b&gt; to split into up to 6 lines)&lt;textarea id=&quot;list&quot; placeholder=&quot;KD001&amp;#10;Ram Kumar | Ajmer&amp;#10;...&quot;&gt;&lt;/textarea&gt;&lt;/label&gt;&lt;div id=&quot;lineStyle&quot;&gt;&lt;/div&gt;&lt;div id=&quot;lineOpts&quot;&gt;&lt;/div&gt;&lt;/div&gt;
 &lt;div class=&quot;g2&quot;&gt;&lt;label&gt;Skip first N stickers&lt;input id=&quot;skip&quot; type=&quot;number&quot; value=&quot;0&quot; min=&quot;0&quot;&gt;&lt;/label&gt;&lt;label&gt;Max font (pt)&lt;input id=&quot;maxpt&quot; type=&quot;number&quot; step=&quot;0.5&quot;&gt;&lt;/label&gt;&lt;/div&gt;
 &lt;label class=&quot;chk&quot;&gt;&lt;input id=&quot;uni&quot; type=&quot;checkbox&quot; checked&gt; Same font size on all stickers&lt;/label&gt;
 &lt;label class=&quot;chk&quot;&gt;&lt;input id=&quot;border&quot; type=&quot;checkbox&quot; checked&gt; Print borders (for test print only)&lt;/label&gt;
@@ -123,9 +123,10 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600;font-size:14px}
 &lt;/div&gt;&lt;/div&gt;
 &lt;script&gt;
 const $=id=&gt;document.getElementById(id);
-const D={cols:5,rows:13,sw:38.1,sh:21.2,left:5,top:10.7,hgap:2.4,vgap:0.08,bn:0,bx:0,ox:0,oy:0,pad:1.5,maxpt:30};
+const D={cols:5,rows:13,sw:38.1,sh:21.2,left:6,top:10.7,hgap:2.4,vgap:0.08,bn:0,bx:0,ox:0,oy:0,pad:1.5,maxpt:30};
 const LB={cols:&#x27;Columns&#x27;,rows:&#x27;Rows&#x27;,sw:&#x27;Sticker W&#x27;,sh:&#x27;Sticker H&#x27;,left:&#x27;Left margin&#x27;,top:&#x27;Top margin&#x27;,hgap:&#x27;H gap&#x27;,vgap:&#x27;V gap&#x27;,bn:&#x27;Extra gap every N rows&#x27;,bx:&#x27;Extra gap&#x27;,ox:&#x27;X shift&#x27;,oy:&#x27;Y shift&#x27;,pad:&#x27;Side padding&#x27;};
-let S=Object.assign({},D);try{Object.assign(S,JSON.parse(localStorage.getItem(&#x27;sm4&#x27;)||&#x27;{}&#x27;))}catch(e){}
+let S=Object.assign({},D);try{const v=localStorage.getItem(&#x27;sm65&#x27;);Object.assign(S,JSON.parse(v||localStorage.getItem(&#x27;sm4&#x27;)||&#x27;{}&#x27;));
+ if(!v&amp;&amp;S.left===5&amp;&amp;!S.ox)S.left=D.left}catch(e){} // first run: old shared settings, moved to the new 6 mm margin
 $(&#x27;lay&#x27;).innerHTML=Object.keys(LB).map(k=&gt;`&lt;label&gt;${LB[k]}&lt;input id=&quot;f_${k}&quot; type=&quot;number&quot; step=&quot;0.1&quot;&gt;&lt;/label&gt;`).join(&#x27;&#x27;);
 const keys=Object.keys(D);
 function load(){keys.forEach(k=&gt;{const e=$(k===&#x27;maxpt&#x27;?&#x27;maxpt&#x27;:&#x27;f_&#x27;+k);if(e)e.value=S[k]})}
@@ -134,8 +135,8 @@ let jp=null,cv=document.createElement(&#x27;canvas&#x27;).getContext(&#x27;2d&#x
 try{jp=new window.jspdf.jsPDF({unit:&#x27;mm&#x27;,format:&#x27;a4&#x27;})}catch(e){}
 if(window.claude&amp;&amp;claude.use)claude.use(&#x27;downloads&#x27;).then(d=&gt;{dl=d}).catch(()=&gt;{});
 const K=0.3528*0.716;
-function w1(t){if(jp){jp.setFont(&#x27;helvetica&#x27;,&#x27;bold&#x27;);jp.setFontSize(100);return jp.getTextWidth(t)/100}cv.font=&#x27;bold 100px Arial&#x27;;return cv.measureText(t).width/100*0.3528}
-function read(){keys.forEach(k=&gt;{const e=$(k===&#x27;maxpt&#x27;?&#x27;maxpt&#x27;:&#x27;f_&#x27;+k);const v=parseFloat(e.value);if(!isNaN(v))S[k]=v});try{localStorage.setItem(&#x27;sm4&#x27;,JSON.stringify(S))}catch(e){}}
+function w1(t,b=true){if(jp){jp.setFont(&#x27;helvetica&#x27;,b?&#x27;bold&#x27;:&#x27;normal&#x27;);jp.setFontSize(100);return jp.getTextWidth(t)/100}cv.font=(b?&#x27;bold &#x27;:&#x27;&#x27;)+&#x27;100px Arial&#x27;;return cv.measureText(t).width/100*0.3528}
+function read(){keys.forEach(k=&gt;{const e=$(k===&#x27;maxpt&#x27;?&#x27;maxpt&#x27;:&#x27;f_&#x27;+k);const v=parseFloat(e.value);if(!isNaN(v))S[k]=v});try{localStorage.setItem(&#x27;sm65&#x27;,JSON.stringify(S))}catch(e){}}
 function items(){
  let a=[];const skip=Math.max(0,parseInt($(&#x27;skip&#x27;).value)||0);
  if($(&#x27;mode&#x27;).value===&#x27;same&#x27;){const ls=$(&#x27;s1&#x27;).value.split(&#x27;\n&#x27;).map(x=&gt;x.trim()).filter(Boolean).slice(0,6),c=parseInt($(&#x27;scount&#x27;).value);
@@ -148,13 +149,23 @@ function items(){
    for(let k=0;k&lt;n;k++)a.push(it)});return a}
  return Array(skip).fill(null).concat(a);
 }
-function size(it){if(!it)return 0;const ls=it.filter(Boolean);let s=S.maxpt;const aw=S.sw-2*S.pad;
- ls.forEach(t=&gt;{s=Math.min(s,aw/w1(t))});s=Math.min(s,(S.sh-1.8)/(K*(1+1.55*Math.max(0,ls.length-1))));return s}
+// LS = what the user changed per line, LM = button picked (null = Custom for 3 line stickers, else Same), NL = lines per sticker
+const LS=[],SAME={s:&#x27;&#x27;,b:true},DEF3=[{s:15,b:false},{s:22,b:true},{s:16,b:false}];let LM=null,NL=0;
+function countLines(){NL=Math.max(0,...parseList().map(it=&gt;it.filter(Boolean).length))}
+function custom(){return LM===null?NL===3:LM}
+function st(i){return $(&#x27;mode&#x27;).value===&#x27;list&#x27;&amp;&amp;custom()?Object.assign({},NL===3?DEF3[i]:SAME,LS[i]):SAME}
+function want(i){const v=parseFloat(st(i).s);return v&gt;0?v:0}
+function size(it){if(!it)return[];const ls=it.filter(Boolean),n=ls.length,aw=S.sw-2*S.pad,H=S.sh-1.8;
+ const c=ls.map((t,i)=&gt;K*(1+.275*((i&gt;0)+(i&lt;n-1)))),w=ls.map((t,i)=&gt;aw/w1(t,st(i).b)),z=ls.map((t,i)=&gt;Math.min(want(i),w[i]));
+ let a=S.maxpt,ca=0,h=H;z.forEach((v,i)=&gt;{if(v)h-=v*c[i];else{ca+=c[i];a=Math.min(a,w[i])}});
+ if(ca)a=Math.min(a,Math.max(4,h/ca));
+ const r=z.map(v=&gt;v||a),k=Math.min(1,H/r.reduce((q,v,i)=&gt;q+v*c[i],0));return r.map(v=&gt;v*k)}
 function pos(i){const c=i%S.cols,r=Math.floor(i/S.cols);return[S.left+S.ox+c*(S.sw+S.hgap),S.top+S.oy+r*(S.sh+S.vgap)+(S.bn&gt;0?Math.floor(r/S.bn)*S.bx:0)]}
-function layout(){const a=items(),per=S.cols*S.rows;let sz=a.map(size);
- if($(&#x27;uni&#x27;).checked){const m=Math.min(...sz.filter(x=&gt;x&gt;0),S.maxpt);sz=sz.map(x=&gt;x&gt;0?m:0)}
+function layout(){countLines();const a=items(),per=S.cols*S.rows;let sz=a.map(size);
+ if($(&#x27;uni&#x27;).checked){let m=S.maxpt;const f=[];sz.forEach(z=&gt;z.forEach((v,i)=&gt;{if(want(i))f[i]=Math.min(f[i]||v,v);else m=Math.min(m,v)}));sz=sz.map(z=&gt;z.map((v,i)=&gt;want(i)?f[i]:m))}
  return{a,sz,per,pages:Math.max(1,Math.ceil(a.length/per))}}
-function lines(it,s,y){const ls=it.filter(Boolean),cap=K*s,cy=y+S.sh/2,d=1.55*cap,n=ls.length;return ls.map((t,i)=&gt;[t,cy+(i-(n-1)/2)*d+cap/2])}
+function lines(it,s,y){const ls=it.filter(Boolean),c=s.map(v=&gt;K*v),g=i=&gt;i&lt;c.length-1?.275*(c[i]+c[i+1]):0;
+ let b=y+S.sh/2-c.reduce((q,v,i)=&gt;q+v+g(i),0)/2;return ls.map((t,i)=&gt;{b+=c[i];const r=[t,b,s[i],st(i).b];b+=g(i);return r})}
 const esc=t=&gt;t.replace(/&amp;/g,&#x27;&amp;amp;&#x27;).replace(/&lt;/g,&#x27;&amp;lt;&#x27;);
 
 const LO=[];
@@ -166,14 +177,22 @@ function drawOpts(){const L2=parseList(),box=$(&#x27;lineOpts&#x27;);
 $(&#x27;lineOpts&#x27;).addEventListener(&#x27;input&#x27;,e=&gt;{const t=e.target,i=+t.dataset.i;if(isNaN(i))return;const o=LO[i]||(LO[i]={n:&#x27;&#x27;,nr:true});
  if(t.dataset.k===&#x27;nr&#x27;)o.nr=t.checked;else o.n=t.value;render()});
 $(&#x27;list&#x27;).addEventListener(&#x27;input&#x27;,drawOpts);
-function render(){read();const L=layout();page=Math.min(page,L.pages-1);
+function drawStyle(){countLines();const box=$(&#x27;lineStyle&#x27;),c=custom();
+ box.innerHTML=NL?`&lt;div class=&quot;bar&quot; style=&quot;margin:4px 0&quot;&gt;&lt;button type=&quot;button&quot; data-m=&quot;0&quot; class=&quot;${c?&#x27;&#x27;:&#x27;p&#x27;}&quot;&gt;All lines same&lt;/button&gt;&lt;button type=&quot;button&quot; data-m=&quot;1&quot; class=&quot;${c?&#x27;p&#x27;:&#x27;&#x27;}&quot;&gt;Custom&lt;/button&gt;&lt;/div&gt;`+(c?&#x27;&lt;div class=&quot;lo-h&quot;&gt;Font size and bold for each line of the sticker (empty = auto size)&lt;/div&gt;&#x27;+Array.from({length:NL},(_,i)=&gt;{const o=st(i);
+  return `&lt;div class=&quot;lo&quot;&gt;&lt;span class=&quot;lo-t&quot;&gt;Line ${i+1}&lt;span class=&quot;note&quot; id=&quot;ln${i}&quot; style=&quot;display:block;font-weight:400&quot;&gt;&lt;/span&gt;&lt;/span&gt;&lt;label&gt;Size (pt)&lt;input type=&quot;number&quot; min=&quot;1&quot; step=&quot;0.5&quot; data-i=&quot;${i}&quot; data-k=&quot;s&quot; value=&quot;${o.s}&quot; placeholder=&quot;auto&quot;&gt;&lt;/label&gt;&lt;label class=&quot;chk&quot;&gt;&lt;input type=&quot;checkbox&quot; data-i=&quot;${i}&quot; data-k=&quot;b&quot; ${o.b?&#x27;checked&#x27;:&#x27;&#x27;}&gt; Bold&lt;/label&gt;&lt;/div&gt;`}).join(&#x27;&#x27;):&#x27;&#x27;):&#x27;&#x27;}
+function styleNote(L){Array.from({length:NL},(_,i)=&gt;{const e=$(&#x27;ln&#x27;+i);if(!e)return;const v=want(i),m=Math.min(...L.sz.filter(z=&gt;z.length&gt;i).map(z=&gt;z[i]));
+ e.textContent=v&amp;&amp;m&lt;v-.05?`${v} pt does not fit, using ${(Math.floor(m*10)/10).toFixed(1)}`:&#x27;&#x27;})}
+$(&#x27;lineStyle&#x27;).addEventListener(&#x27;input&#x27;,e=&gt;{const t=e.target,i=+t.dataset.i,o=LS[i]||(LS[i]={});if(t.dataset.k===&#x27;b&#x27;)o.b=t.checked;else o.s=t.value;render()});
+$(&#x27;lineStyle&#x27;).addEventListener(&#x27;click&#x27;,e=&gt;{const m=e.target.dataset.m;if(m==null)return;LM=m===&#x27;1&#x27;;drawStyle();render()});
+$(&#x27;list&#x27;).addEventListener(&#x27;input&#x27;,drawStyle);
+function render(){read();const L=layout();styleNote(L);page=Math.min(page,L.pages-1);
  let o=`&lt;svg viewBox=&quot;0 0 210 297&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;`;
  for(let j=0;j&lt;L.per;j++){const i=page*L.per+j;if(i&gt;=L.a.length)break;const it=L.a[i];if(!it)continue;const[x,y]=pos(j);
   const out=x+S.sw&gt;210.01||y+S.sh&gt;297.01;
-  if(out)o+=`&lt;rect x=&quot;${x}&quot; y=&quot;${y}&quot; width=&quot;${S.sw}&quot; height=&quot;${S.sh}&quot; fill=&quot;#f003&quot; stroke=&quot;#d00&quot; stroke-width=&quot;.3&quot;/&gt;`;
-  else if($(&#x27;border&#x27;).checked)o+=`&lt;rect x=&quot;${x}&quot; y=&quot;${y}&quot; width=&quot;${S.sw}&quot; height=&quot;${S.sh}&quot; fill=&quot;none&quot; stroke=&quot;#000&quot; stroke-width=&quot;.15&quot;/&gt;`;
-  else o+=`&lt;rect x=&quot;${x}&quot; y=&quot;${y}&quot; width=&quot;${S.sw}&quot; height=&quot;${S.sh}&quot; fill=&quot;none&quot; stroke=&quot;#bbb&quot; stroke-width=&quot;.1&quot; stroke-dasharray=&quot;.6 .6&quot;/&gt;`;
-  lines(it,L.sz[i],y).forEach(([t,by])=&gt;{o+=`&lt;text x=&quot;${x+S.sw/2}&quot; y=&quot;${by}&quot; font-size=&quot;${L.sz[i]*0.3528}&quot; text-anchor=&quot;middle&quot; font-family=&quot;Helvetica,Arial,sans-serif&quot; font-weight=&quot;700&quot; fill=&quot;#000&quot;&gt;${esc(t)}&lt;/text&gt;`})}
+  if(out)o+=`&lt;rect x=&quot;${x}&quot; y=&quot;${y}&quot; width=&quot;${S.sw}&quot; height=&quot;${S.sh}&quot; rx=&quot;2&quot; fill=&quot;#f003&quot; stroke=&quot;#d00&quot; stroke-width=&quot;.3&quot;/&gt;`;
+  else if($(&#x27;border&#x27;).checked)o+=`&lt;rect x=&quot;${x}&quot; y=&quot;${y}&quot; width=&quot;${S.sw}&quot; height=&quot;${S.sh}&quot; rx=&quot;2&quot; fill=&quot;none&quot; stroke=&quot;#000&quot; stroke-width=&quot;.15&quot;/&gt;`;
+  else o+=`&lt;rect x=&quot;${x}&quot; y=&quot;${y}&quot; width=&quot;${S.sw}&quot; height=&quot;${S.sh}&quot; rx=&quot;2&quot; fill=&quot;none&quot; stroke=&quot;#bbb&quot; stroke-width=&quot;.1&quot; stroke-dasharray=&quot;.6 .6&quot;/&gt;`;
+  lines(it,L.sz[i],y).forEach(([t,by,z,b])=&gt;{o+=`&lt;text x=&quot;${x+S.sw/2}&quot; y=&quot;${by}&quot; font-size=&quot;${z*0.3528}&quot; text-anchor=&quot;middle&quot; font-family=&quot;Helvetica,Arial,sans-serif&quot; font-weight=&quot;${b?700:400}&quot; fill=&quot;#000&quot;&gt;${esc(t)}&lt;/text&gt;`})}
  $(&#x27;prev&#x27;).innerHTML=o+&#x27;&lt;/svg&gt;&#x27;;
  {const rt=S.left+S.ox+S.cols*S.sw+(S.cols-1)*S.hgap,bt=S.top+S.oy+S.rows*S.sh+(S.rows-1)*S.vgap+(S.bn&gt;0?Math.floor((S.rows-1)/S.bn)*S.bx:0);
   const fc=Math.max(0,Math.floor((210-S.left-S.ox+S.hgap)/(S.sw+S.hgap))),fr=Math.max(0,Math.floor((297-S.top-S.oy+S.vgap)/(S.sh+S.vgap)));
@@ -183,16 +202,16 @@ $(&#x27;dl&#x27;).onclick=async()=&gt;{read();const L=layout();if(!jp)return;
  const d=new window.jspdf.jsPDF({unit:&#x27;mm&#x27;,format:&#x27;a4&#x27;});d.setFont(&#x27;helvetica&#x27;,&#x27;bold&#x27;);
  for(let p=0;p&lt;L.pages;p++){if(p)d.addPage();
   for(let j=0;j&lt;L.per;j++){const i=p*L.per+j;if(i&gt;=L.a.length)break;const it=L.a[i];if(!it)continue;const[x,y]=pos(j);
-   if($(&#x27;border&#x27;).checked){d.setLineWidth(.15);d.setDrawColor(0);d.rect(x,y,S.sw,S.sh,&#x27;S&#x27;)}
-   d.setFontSize(L.sz[i]);d.setTextColor(0);lines(it,L.sz[i],y).forEach(([t,by])=&gt;d.text(t,x+S.sw/2,by,{align:&#x27;center&#x27;}))}}
+   if($(&#x27;border&#x27;).checked){d.setLineWidth(.15);d.setDrawColor(0);d.roundedRect(x,y,S.sw,S.sh,2,2,&#x27;S&#x27;)}
+   d.setTextColor(0);lines(it,L.sz[i],y).forEach(([t,by,z,b])=&gt;{d.setFont(&#x27;helvetica&#x27;,b?&#x27;bold&#x27;:&#x27;normal&#x27;);d.setFontSize(z);d.text(t,x+S.sw/2,by,{align:&#x27;center&#x27;})})}}
  const msg=$(&#x27;msg&#x27;);
  if(!dl){try{const u=URL.createObjectURL(d.output(&#x27;blob&#x27;)),a=document.createElement(&#x27;a&#x27;);a.href=u;a.download=&#x27;stickers.pdf&#x27;;document.body.appendChild(a);a.click();a.remove();msg.textContent=&#x27;Saved.&#x27;}catch(e){msg.textContent=&#x27;Could not save.&#x27;}return}
  try{await dl.save({filename:&#x27;stickers.pdf&#x27;,data:d.output(&#x27;blob&#x27;)});msg.textContent=&#x27;Saved.&#x27;}catch(e){msg.textContent=e&amp;&amp;e.code===&#x27;declined&#x27;?&#x27;Cancelled.&#x27;:&#x27;Could not save (&#x27;+(e&amp;&amp;e.code||&#x27;error&#x27;)+&#x27;).&#x27;}};
 $(&#x27;pp&#x27;).onclick=()=&gt;{page--;render()};$(&#x27;pn&#x27;).onclick=()=&gt;{page++;render()};
-$(&#x27;mode&#x27;).onchange=()=&gt;{$(&#x27;sameBox&#x27;).style.display=$(&#x27;mode&#x27;).value===&#x27;same&#x27;?&#x27;&#x27;:&#x27;none&#x27;;$(&#x27;autoBox&#x27;).style.display=$(&#x27;mode&#x27;).value===&#x27;auto&#x27;?&#x27;&#x27;:&#x27;none&#x27;;$(&#x27;listBox&#x27;).style.display=$(&#x27;mode&#x27;).value===&#x27;list&#x27;?&#x27;&#x27;:&#x27;none&#x27;;page=0;drawOpts();render()};
+$(&#x27;mode&#x27;).onchange=()=&gt;{$(&#x27;sameBox&#x27;).style.display=$(&#x27;mode&#x27;).value===&#x27;same&#x27;?&#x27;&#x27;:&#x27;none&#x27;;$(&#x27;autoBox&#x27;).style.display=$(&#x27;mode&#x27;).value===&#x27;auto&#x27;?&#x27;&#x27;:&#x27;none&#x27;;$(&#x27;listBox&#x27;).style.display=$(&#x27;mode&#x27;).value===&#x27;list&#x27;?&#x27;&#x27;:&#x27;none&#x27;;page=0;drawOpts();drawStyle();render()};
 $(&#x27;reset&#x27;).onclick=()=&gt;{S=Object.assign({},D);load();render()};
 document.querySelectorAll(&#x27;input,textarea&#x27;).forEach(e=&gt;e.addEventListener(&#x27;input&#x27;,render));
-drawOpts();render();
+drawOpts();drawStyle();render();
 &lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
 "></iframe>
     <iframe id="f1" title="65 Sticker Pack Including Barcode" data-doc="&lt;!doctype html&gt;
@@ -283,10 +302,10 @@ input[type=range]{padding:0;border:0;background:none}.szrow{display:flex;gap:8px
 &lt;/div&gt;&lt;/div&gt;
 &lt;script&gt;
 const $=id=&gt;document.getElementById(id);
-const D={cols:5,rows:13,sw:38.1,sh:21.2,left:5,top:10.7,hgap:2.4,vgap:0.08,bn:0,bx:0,ox:0,oy:0,pad:1.5,maxpt:30,btop:1.2,bpad:2.5,l1pt:9,l2pt:9,l3pt:6.5,l4pt:6.5,numpt:8.5};
+const D={cols:5,rows:13,sw:38.1,sh:21.2,left:6,top:10.7,hgap:2.4,vgap:0.08,bn:0,bx:0,ox:0,oy:0,pad:1.5,maxpt:30,btop:1.2,bpad:2.5,l1pt:9,l2pt:9,l3pt:6.5,l4pt:6.5,numpt:8.5};
 const LB={cols:&#x27;Columns&#x27;,rows:&#x27;Rows&#x27;,sw:&#x27;Sticker W&#x27;,sh:&#x27;Sticker H&#x27;,left:&#x27;Left margin&#x27;,top:&#x27;Top margin&#x27;,hgap:&#x27;H gap&#x27;,vgap:&#x27;V gap&#x27;,bn:&#x27;Extra gap every N rows&#x27;,bx:&#x27;Extra gap&#x27;,ox:&#x27;X shift&#x27;,oy:&#x27;Y shift&#x27;,pad:&#x27;Side padding&#x27;};
 const BL={btop:&#x27;Top space&#x27;,bpad:&#x27;Barcode side space&#x27;};
-let S=Object.assign({},D);try{const o=JSON.parse(localStorage.getItem(&#x27;sm4&#x27;)||&#x27;{}&#x27;);if(o.bigpt!=null){if(o.l1pt==null)o.l1pt=o.bigpt;if(o.l2pt==null)o.l2pt=o.bigpt}if(o.smallpt!=null){if(o.l3pt==null)o.l3pt=o.smallpt;if(o.l4pt==null)o.l4pt=o.smallpt}Object.assign(S,o)}catch(e){}
+let S=Object.assign({},D);try{const v=localStorage.getItem(&#x27;sm65b&#x27;),o=JSON.parse(v||localStorage.getItem(&#x27;sm4&#x27;)||&#x27;{}&#x27;);if(o.bigpt!=null){if(o.l1pt==null)o.l1pt=o.bigpt;if(o.l2pt==null)o.l2pt=o.bigpt}if(o.smallpt!=null){if(o.l3pt==null)o.l3pt=o.smallpt;if(o.l4pt==null)o.l4pt=o.smallpt}Object.assign(S,o);if(!v&amp;&amp;S.left===5&amp;&amp;!S.ox)S.left=D.left}catch(e){} // first run: old shared settings, moved to the new 6 mm margin
 $(&#x27;lay&#x27;).innerHTML=Object.keys(LB).map(k=&gt;`&lt;label&gt;${LB[k]}&lt;input id=&quot;f_${k}&quot; type=&quot;number&quot; step=&quot;0.1&quot;&gt;&lt;/label&gt;`).join(&#x27;&#x27;);
 $(&#x27;blay&#x27;).innerHTML=Object.keys(BL).map(k=&gt;`&lt;label&gt;${BL[k]}&lt;input id=&quot;f_${k}&quot; type=&quot;number&quot; step=&quot;0.1&quot;&gt;&lt;/label&gt;`).join(&#x27;&#x27;);
 const keys=Object.keys(D);
@@ -317,7 +336,7 @@ function bcModel(it,x,y){
   let px=x+S.bpad,isBar=true;
   for(const c of pat){const w=(+c)*m;if(isBar&amp;&amp;bh&gt;0)bars.push([px,y+top,w,bh]);px+=w;isBar=!isBar}}
  return{T,bars,bh}}
-function read(){keys.forEach(k=&gt;{const e=$(k===&#x27;maxpt&#x27;?&#x27;maxpt&#x27;:&#x27;f_&#x27;+k);if(!e)return;const v=parseFloat(e.value);if(!isNaN(v))S[k]=v});syncSz();try{localStorage.setItem(&#x27;sm4&#x27;,JSON.stringify(S))}catch(e){}}
+function read(){keys.forEach(k=&gt;{const e=$(k===&#x27;maxpt&#x27;?&#x27;maxpt&#x27;:&#x27;f_&#x27;+k);if(!e)return;const v=parseFloat(e.value);if(!isNaN(v))S[k]=v});syncSz();try{localStorage.setItem(&#x27;sm65b&#x27;,JSON.stringify(S))}catch(e){}}
 function items(){
  let a=[];const skip=Math.max(0,parseInt($(&#x27;skip&#x27;).value)||0);
  if($(&#x27;mode&#x27;).value===&#x27;same&#x27;){const ls=$(&#x27;s1&#x27;).value.split(&#x27;\n&#x27;).map(x=&gt;x.trim()).filter(Boolean).slice(0,6),c=parseInt($(&#x27;scount&#x27;).value);
@@ -347,9 +366,9 @@ function render(){read();const L=layout();page=Math.min(page,L.pages-1);
  let o=`&lt;svg viewBox=&quot;0 0 210 297&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;`;
  for(let j=0;j&lt;L.per;j++){const i=page*L.per+j;if(i&gt;=L.a.length)break;const it=L.a[i];if(!it)continue;const[x,y]=pos(j);
   const out=x+S.sw&gt;210.01||y+S.sh&gt;297.01;
-  if(out)o+=`&lt;rect x=&quot;${x}&quot; y=&quot;${y}&quot; width=&quot;${S.sw}&quot; height=&quot;${S.sh}&quot; fill=&quot;#f003&quot; stroke=&quot;#d00&quot; stroke-width=&quot;.3&quot;/&gt;`;
-  else if($(&#x27;border&#x27;).checked)o+=`&lt;rect x=&quot;${x}&quot; y=&quot;${y}&quot; width=&quot;${S.sw}&quot; height=&quot;${S.sh}&quot; fill=&quot;none&quot; stroke=&quot;#000&quot; stroke-width=&quot;.15&quot;/&gt;`;
-  else o+=`&lt;rect x=&quot;${x}&quot; y=&quot;${y}&quot; width=&quot;${S.sw}&quot; height=&quot;${S.sh}&quot; fill=&quot;none&quot; stroke=&quot;#bbb&quot; stroke-width=&quot;.1&quot; stroke-dasharray=&quot;.6 .6&quot;/&gt;`;
+  if(out)o+=`&lt;rect x=&quot;${x}&quot; y=&quot;${y}&quot; width=&quot;${S.sw}&quot; height=&quot;${S.sh}&quot; rx=&quot;2&quot; fill=&quot;#f003&quot; stroke=&quot;#d00&quot; stroke-width=&quot;.3&quot;/&gt;`;
+  else if($(&#x27;border&#x27;).checked)o+=`&lt;rect x=&quot;${x}&quot; y=&quot;${y}&quot; width=&quot;${S.sw}&quot; height=&quot;${S.sh}&quot; rx=&quot;2&quot; fill=&quot;none&quot; stroke=&quot;#000&quot; stroke-width=&quot;.15&quot;/&gt;`;
+  else o+=`&lt;rect x=&quot;${x}&quot; y=&quot;${y}&quot; width=&quot;${S.sw}&quot; height=&quot;${S.sh}&quot; rx=&quot;2&quot; fill=&quot;none&quot; stroke=&quot;#bbb&quot; stroke-width=&quot;.1&quot; stroke-dasharray=&quot;.6 .6&quot;/&gt;`;
   if(it.bc){const M=bcModel(it,x,y);
    if(M.bars.length)o+=`&lt;path fill=&quot;#000&quot; d=&quot;${M.bars.map(b=&gt;`M${b[0].toFixed(3)} ${b[1].toFixed(3)}h${b[2].toFixed(3)}v${b[3].toFixed(3)}h${(-b[2]).toFixed(3)}z`).join(&#x27;&#x27;)}&quot;/&gt;`;
    M.T.forEach(t=&gt;{o+=`&lt;text x=&quot;${t.x}&quot; y=&quot;${t.y}&quot; font-size=&quot;${t.pt*0.3528}&quot; text-anchor=&quot;middle&quot; font-family=&quot;${t.f===&#x27;times&#x27;?&#x27;Times New Roman,Times,serif&#x27;:&#x27;Helvetica,Arial,sans-serif&#x27;}&quot; font-weight=&quot;${t.st===&#x27;bold&#x27;?700:400}&quot; fill=&quot;#000&quot;&gt;${esc(t.t)}&lt;/text&gt;`})}
@@ -365,7 +384,7 @@ $(&#x27;dl&#x27;).onclick=async()=&gt;{read();const L=layout();if(!jp)return;
  const d=new window.jspdf.jsPDF({unit:&#x27;mm&#x27;,format:&#x27;a4&#x27;});d.setFont(&#x27;helvetica&#x27;,&#x27;bold&#x27;);
  for(let p=0;p&lt;L.pages;p++){if(p)d.addPage();
   for(let j=0;j&lt;L.per;j++){const i=p*L.per+j;if(i&gt;=L.a.length)break;const it=L.a[i];if(!it)continue;const[x,y]=pos(j);
-   if($(&#x27;border&#x27;).checked){d.setLineWidth(.15);d.setDrawColor(0);d.rect(x,y,S.sw,S.sh,&#x27;S&#x27;)}
+   if($(&#x27;border&#x27;).checked){d.setLineWidth(.15);d.setDrawColor(0);d.roundedRect(x,y,S.sw,S.sh,2,2,&#x27;S&#x27;)}
    if(it.bc){const M=bcModel(it,x,y);d.setFillColor(0);M.bars.forEach(b=&gt;d.rect(b[0],b[1],b[2],b[3],&#x27;F&#x27;));
     d.setTextColor(0);M.T.forEach(t=&gt;{d.setFont(t.f,t.st);d.setFontSize(t.pt);d.text(t.t,t.x,t.y,{align:&#x27;center&#x27;})})}
    else{d.setFont(&#x27;helvetica&#x27;,&#x27;bold&#x27;);d.setFontSize(L.sz[i]);d.setTextColor(0);lines(it,L.sz[i],y).forEach(([t,by])=&gt;d.text(t,x+S.sw/2,by,{align:&#x27;center&#x27;}))}}}
@@ -464,7 +483,7 @@ details{margin-top:12px}summary{cursor:pointer;font-weight:600;font-size:14px}
 &lt;div class=&quot;g2&quot;&gt;&lt;label&gt;Digits&lt;input id=&quot;digits&quot; type=&quot;number&quot; value=&quot;3&quot;&gt;&lt;/label&gt;&lt;label&gt;How many&lt;input id=&quot;count&quot; type=&quot;number&quot; value=&quot;84&quot;&gt;&lt;/label&gt;&lt;/div&gt;
 &lt;label&gt;Line 2 (optional, same on all)&lt;input id=&quot;line2&quot; placeholder=&quot;e.g. Shelf A&quot;&gt;&lt;/label&gt;
 &lt;/div&gt;
-&lt;div id=&quot;listBox&quot; style=&quot;display:none&quot;&gt;&lt;label&gt;Text (use &lt;b&gt;|&lt;/b&gt; to split into 2 lines)&lt;textarea id=&quot;list&quot; placeholder=&quot;KD001&amp;#10;Ram Kumar | Ajmer&amp;#10;...&quot;&gt;&lt;/textarea&gt;&lt;/label&gt;&lt;div id=&quot;lineOpts&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div id=&quot;listBox&quot; style=&quot;display:none&quot;&gt;&lt;label&gt;Text (use &lt;b&gt;|&lt;/b&gt; to split into 2 lines)&lt;textarea id=&quot;list&quot; placeholder=&quot;KD001&amp;#10;Ram Kumar | Ajmer&amp;#10;...&quot;&gt;&lt;/textarea&gt;&lt;/label&gt;&lt;div id=&quot;lineStyle&quot;&gt;&lt;/div&gt;&lt;div id=&quot;lineOpts&quot;&gt;&lt;/div&gt;&lt;/div&gt;
 &lt;div class=&quot;g2&quot;&gt;&lt;label&gt;Skip first N stickers&lt;input id=&quot;skip&quot; type=&quot;number&quot; value=&quot;0&quot; min=&quot;0&quot;&gt;&lt;/label&gt;&lt;label&gt;Max font (pt)&lt;input id=&quot;maxpt&quot; type=&quot;number&quot; step=&quot;0.5&quot;&gt;&lt;/label&gt;&lt;/div&gt;
 &lt;label class=&quot;chk&quot;&gt;&lt;input id=&quot;uni&quot; type=&quot;checkbox&quot; checked&gt; Same font size on all stickers&lt;/label&gt;
 &lt;label class=&quot;chk&quot;&gt;&lt;input id=&quot;border&quot; type=&quot;checkbox&quot; checked&gt; Print borders (for test print only)&lt;/label&gt;
@@ -492,7 +511,7 @@ let jp=null,cv=document.createElement(&#x27;canvas&#x27;).getContext(&#x27;2d&#x
 try{jp=new window.jspdf.jsPDF({unit:&#x27;mm&#x27;,format:&#x27;a4&#x27;})}catch(e){}
 if(window.claude&amp;&amp;claude.use)claude.use(&#x27;downloads&#x27;).then(d=&gt;{dl=d}).catch(()=&gt;{});
 const K=0.3528*0.716;
-function w1(t){if(jp){jp.setFont(&#x27;helvetica&#x27;,&#x27;bold&#x27;);jp.setFontSize(100);return jp.getTextWidth(t)/100}cv.font=&#x27;bold 100px Arial&#x27;;return cv.measureText(t).width/100*0.3528}
+function w1(t,b=true){if(jp){jp.setFont(&#x27;helvetica&#x27;,b?&#x27;bold&#x27;:&#x27;normal&#x27;);jp.setFontSize(100);return jp.getTextWidth(t)/100}cv.font=(b?&#x27;bold &#x27;:&#x27;&#x27;)+&#x27;100px Arial&#x27;;return cv.measureText(t).width/100*0.3528}
 function read(){keys.forEach(k=&gt;{const e=$(k===&#x27;maxpt&#x27;?&#x27;maxpt&#x27;:&#x27;f_&#x27;+k);const v=parseFloat(e.value);if(!isNaN(v))S[k]=v});try{localStorage.setItem(&#x27;sm3&#x27;,JSON.stringify(S))}catch(e){}}
 function items(){
  let a=[];const skip=Math.max(0,parseInt($(&#x27;skip&#x27;).value)||0);
@@ -506,14 +525,23 @@ function items(){
    for(let k=0;k&lt;n;k++)a.push(it)});return a}
  return Array(skip).fill(null).concat(a);
 }
-function size(it){if(!it)return 0;const ls=it.filter(Boolean);let s=S.maxpt;const aw=S.sw-2*S.pad;
- ls.forEach(t=&gt;{s=Math.min(s,aw/w1(t))});s=Math.min(s,(S.sh-1.8)/(K*(ls.length==2?2.55:1)));return s}
+// LS = what the user changed per line, LM = button picked (null = Custom for 3 line stickers, else Same), NL = lines per sticker
+const LS=[],SAME={s:&#x27;&#x27;,b:true},DEF3=[{s:15,b:false},{s:22,b:true},{s:16,b:false}];let LM=null,NL=0;
+function countLines(){NL=Math.max(0,...parseList().map(it=&gt;it.filter(Boolean).length))}
+function custom(){return LM===null?NL===3:LM}
+function st(i){return $(&#x27;mode&#x27;).value===&#x27;list&#x27;&amp;&amp;custom()?Object.assign({},NL===3?DEF3[i]:SAME,LS[i]):SAME}
+function want(i){const v=parseFloat(st(i).s);return v&gt;0?v:0}
+function size(it){if(!it)return[];const ls=it.filter(Boolean),n=ls.length,aw=S.sw-2*S.pad,H=S.sh-1.8;
+ const c=ls.map((t,i)=&gt;K*(1+.275*((i&gt;0)+(i&lt;n-1)))),w=ls.map((t,i)=&gt;aw/w1(t,st(i).b)),z=ls.map((t,i)=&gt;Math.min(want(i),w[i]));
+ let a=S.maxpt,ca=0,h=H;z.forEach((v,i)=&gt;{if(v)h-=v*c[i];else{ca+=c[i];a=Math.min(a,w[i])}});
+ if(ca)a=Math.min(a,Math.max(4,h/ca));
+ const r=z.map(v=&gt;v||a),k=Math.min(1,H/r.reduce((q,v,i)=&gt;q+v*c[i],0));return r.map(v=&gt;v*k)}
 function pos(i){const c=i%S.cols,r=Math.floor(i/S.cols);return[S.left+S.ox+c*(S.sw+S.hgap),S.top+S.oy+r*(S.sh+S.vgap)+(S.bn&gt;0?Math.floor(r/S.bn)*S.bx:0)]}
-function layout(){const a=items(),per=S.cols*S.rows;let sz=a.map(size);
- if($(&#x27;uni&#x27;).checked){const m=Math.min(...sz.filter(x=&gt;x&gt;0),S.maxpt);sz=sz.map(x=&gt;x&gt;0?m:0)}
+function layout(){countLines();const a=items(),per=S.cols*S.rows;let sz=a.map(size);
+ if($(&#x27;uni&#x27;).checked){let m=S.maxpt;const f=[];sz.forEach(z=&gt;z.forEach((v,i)=&gt;{if(want(i))f[i]=Math.min(f[i]||v,v);else m=Math.min(m,v)}));sz=sz.map(z=&gt;z.map((v,i)=&gt;want(i)?f[i]:m))}
  return{a,sz,per,pages:Math.max(1,Math.ceil(a.length/per))}}
-function lines(it,s,y){const ls=it.filter(Boolean),cap=K*s,cy=y+S.sh/2;
- if(ls.length==2){const d=1.55*cap;return[[ls[0],cy-d/2+cap/2],[ls[1],cy+d/2+cap/2]]}return[[ls[0]||&#x27;&#x27;,cy+cap/2]]}
+function lines(it,s,y){const ls=it.filter(Boolean),c=s.map(v=&gt;K*v),g=i=&gt;i&lt;c.length-1?.275*(c[i]+c[i+1]):0;
+ let b=y+S.sh/2-c.reduce((q,v,i)=&gt;q+v+g(i),0)/2;return ls.map((t,i)=&gt;{b+=c[i];const r=[t,b,s[i],st(i).b];b+=g(i);return r})}
 const esc=t=&gt;t.replace(/&amp;/g,&#x27;&amp;amp;&#x27;).replace(/&lt;/g,&#x27;&amp;lt;&#x27;);
 
 const LO=[];
@@ -525,14 +553,22 @@ function drawOpts(){const L2=parseList(),box=$(&#x27;lineOpts&#x27;);
 $(&#x27;lineOpts&#x27;).addEventListener(&#x27;input&#x27;,e=&gt;{const t=e.target,i=+t.dataset.i;if(isNaN(i))return;const o=LO[i]||(LO[i]={n:&#x27;&#x27;,nr:true});
  if(t.dataset.k===&#x27;nr&#x27;)o.nr=t.checked;else o.n=t.value;render()});
 $(&#x27;list&#x27;).addEventListener(&#x27;input&#x27;,drawOpts);
-function render(){read();const L=layout();page=Math.min(page,L.pages-1);
+function drawStyle(){countLines();const box=$(&#x27;lineStyle&#x27;),c=custom();
+ box.innerHTML=NL?`&lt;div class=&quot;bar&quot; style=&quot;margin:4px 0&quot;&gt;&lt;button type=&quot;button&quot; data-m=&quot;0&quot; class=&quot;${c?&#x27;&#x27;:&#x27;p&#x27;}&quot;&gt;All lines same&lt;/button&gt;&lt;button type=&quot;button&quot; data-m=&quot;1&quot; class=&quot;${c?&#x27;p&#x27;:&#x27;&#x27;}&quot;&gt;Custom&lt;/button&gt;&lt;/div&gt;`+(c?&#x27;&lt;div class=&quot;lo-h&quot;&gt;Font size and bold for each line of the sticker (empty = auto size)&lt;/div&gt;&#x27;+Array.from({length:NL},(_,i)=&gt;{const o=st(i);
+  return `&lt;div class=&quot;lo&quot;&gt;&lt;span class=&quot;lo-t&quot;&gt;Line ${i+1}&lt;span class=&quot;note&quot; id=&quot;ln${i}&quot; style=&quot;display:block;font-weight:400&quot;&gt;&lt;/span&gt;&lt;/span&gt;&lt;label&gt;Size (pt)&lt;input type=&quot;number&quot; min=&quot;1&quot; step=&quot;0.5&quot; data-i=&quot;${i}&quot; data-k=&quot;s&quot; value=&quot;${o.s}&quot; placeholder=&quot;auto&quot;&gt;&lt;/label&gt;&lt;label class=&quot;chk&quot;&gt;&lt;input type=&quot;checkbox&quot; data-i=&quot;${i}&quot; data-k=&quot;b&quot; ${o.b?&#x27;checked&#x27;:&#x27;&#x27;}&gt; Bold&lt;/label&gt;&lt;/div&gt;`}).join(&#x27;&#x27;):&#x27;&#x27;):&#x27;&#x27;}
+function styleNote(L){Array.from({length:NL},(_,i)=&gt;{const e=$(&#x27;ln&#x27;+i);if(!e)return;const v=want(i),m=Math.min(...L.sz.filter(z=&gt;z.length&gt;i).map(z=&gt;z[i]));
+ e.textContent=v&amp;&amp;m&lt;v-.05?`${v} pt does not fit, using ${(Math.floor(m*10)/10).toFixed(1)}`:&#x27;&#x27;})}
+$(&#x27;lineStyle&#x27;).addEventListener(&#x27;input&#x27;,e=&gt;{const t=e.target,i=+t.dataset.i,o=LS[i]||(LS[i]={});if(t.dataset.k===&#x27;b&#x27;)o.b=t.checked;else o.s=t.value;render()});
+$(&#x27;lineStyle&#x27;).addEventListener(&#x27;click&#x27;,e=&gt;{const m=e.target.dataset.m;if(m==null)return;LM=m===&#x27;1&#x27;;drawStyle();render()});
+$(&#x27;list&#x27;).addEventListener(&#x27;input&#x27;,drawStyle);
+function render(){read();const L=layout();styleNote(L);page=Math.min(page,L.pages-1);
  let o=`&lt;svg viewBox=&quot;0 0 210 297&quot; xmlns=&quot;http://www.w3.org/2000/svg&quot;&gt;`;
  for(let j=0;j&lt;L.per;j++){const i=page*L.per+j;if(i&gt;=L.a.length)break;const it=L.a[i];if(!it)continue;const[x,y]=pos(j);
   const out=x+S.sw&gt;210.01||y+S.sh&gt;297.01;
   if(out)o+=`&lt;rect x=&quot;${x}&quot; y=&quot;${y}&quot; width=&quot;${S.sw}&quot; height=&quot;${S.sh}&quot; fill=&quot;#f003&quot; stroke=&quot;#d00&quot; stroke-width=&quot;.3&quot;/&gt;`;
   else if($(&#x27;border&#x27;).checked)o+=`&lt;rect x=&quot;${x}&quot; y=&quot;${y}&quot; width=&quot;${S.sw}&quot; height=&quot;${S.sh}&quot; fill=&quot;none&quot; stroke=&quot;#000&quot; stroke-width=&quot;.15&quot;/&gt;`;
   else o+=`&lt;rect x=&quot;${x}&quot; y=&quot;${y}&quot; width=&quot;${S.sw}&quot; height=&quot;${S.sh}&quot; fill=&quot;none&quot; stroke=&quot;#bbb&quot; stroke-width=&quot;.1&quot; stroke-dasharray=&quot;.6 .6&quot;/&gt;`;
-  lines(it,L.sz[i],y).forEach(([t,by])=&gt;{o+=`&lt;text x=&quot;${x+S.sw/2}&quot; y=&quot;${by}&quot; font-size=&quot;${L.sz[i]*0.3528}&quot; text-anchor=&quot;middle&quot; font-family=&quot;Helvetica,Arial,sans-serif&quot; font-weight=&quot;700&quot; fill=&quot;#000&quot;&gt;${esc(t)}&lt;/text&gt;`})}
+  lines(it,L.sz[i],y).forEach(([t,by,z,b])=&gt;{o+=`&lt;text x=&quot;${x+S.sw/2}&quot; y=&quot;${by}&quot; font-size=&quot;${z*0.3528}&quot; text-anchor=&quot;middle&quot; font-family=&quot;Helvetica,Arial,sans-serif&quot; font-weight=&quot;${b?700:400}&quot; fill=&quot;#000&quot;&gt;${esc(t)}&lt;/text&gt;`})}
  $(&#x27;prev&#x27;).innerHTML=o+&#x27;&lt;/svg&gt;&#x27;;
  {const rt=S.left+S.ox+S.cols*S.sw+(S.cols-1)*S.hgap,bt=S.top+S.oy+S.rows*S.sh+(S.rows-1)*S.vgap+(S.bn&gt;0?Math.floor((S.rows-1)/S.bn)*S.bx:0);
   const fc=Math.max(0,Math.floor((210-S.left-S.ox+S.hgap)/(S.sw+S.hgap))),fr=Math.max(0,Math.floor((297-S.top-S.oy+S.vgap)/(S.sh+S.vgap)));
@@ -543,15 +579,15 @@ $(&#x27;dl&#x27;).onclick=async()=&gt;{read();const L=layout();if(!jp)return;
  for(let p=0;p&lt;L.pages;p++){if(p)d.addPage();
   for(let j=0;j&lt;L.per;j++){const i=p*L.per+j;if(i&gt;=L.a.length)break;const it=L.a[i];if(!it)continue;const[x,y]=pos(j);
    if($(&#x27;border&#x27;).checked){d.setLineWidth(.15);d.setDrawColor(0);d.rect(x,y,S.sw,S.sh,&#x27;S&#x27;)}
-   d.setFontSize(L.sz[i]);d.setTextColor(0);lines(it,L.sz[i],y).forEach(([t,by])=&gt;d.text(t,x+S.sw/2,by,{align:&#x27;center&#x27;}))}}
+   d.setTextColor(0);lines(it,L.sz[i],y).forEach(([t,by,z,b])=&gt;{d.setFont(&#x27;helvetica&#x27;,b?&#x27;bold&#x27;:&#x27;normal&#x27;);d.setFontSize(z);d.text(t,x+S.sw/2,by,{align:&#x27;center&#x27;})})}}
  const msg=$(&#x27;msg&#x27;);
  if(!dl){try{const u=URL.createObjectURL(d.output(&#x27;blob&#x27;)),a=document.createElement(&#x27;a&#x27;);a.href=u;a.download=&#x27;stickers.pdf&#x27;;document.body.appendChild(a);a.click();a.remove();msg.textContent=&#x27;Saved.&#x27;}catch(e){msg.textContent=&#x27;Could not save.&#x27;}return}
  try{await dl.save({filename:&#x27;stickers.pdf&#x27;,data:d.output(&#x27;blob&#x27;)});msg.textContent=&#x27;Saved.&#x27;}catch(e){msg.textContent=e&amp;&amp;e.code===&#x27;declined&#x27;?&#x27;Cancelled.&#x27;:&#x27;Could not save (&#x27;+(e&amp;&amp;e.code||&#x27;error&#x27;)+&#x27;).&#x27;}};
 $(&#x27;pp&#x27;).onclick=()=&gt;{page--;render()};$(&#x27;pn&#x27;).onclick=()=&gt;{page++;render()};
-$(&#x27;mode&#x27;).onchange=()=&gt;{$(&#x27;sameBox&#x27;).style.display=$(&#x27;mode&#x27;).value===&#x27;same&#x27;?&#x27;&#x27;:&#x27;none&#x27;;$(&#x27;autoBox&#x27;).style.display=$(&#x27;mode&#x27;).value===&#x27;auto&#x27;?&#x27;&#x27;:&#x27;none&#x27;;$(&#x27;listBox&#x27;).style.display=$(&#x27;mode&#x27;).value===&#x27;list&#x27;?&#x27;&#x27;:&#x27;none&#x27;;page=0;drawOpts();render()};
+$(&#x27;mode&#x27;).onchange=()=&gt;{$(&#x27;sameBox&#x27;).style.display=$(&#x27;mode&#x27;).value===&#x27;same&#x27;?&#x27;&#x27;:&#x27;none&#x27;;$(&#x27;autoBox&#x27;).style.display=$(&#x27;mode&#x27;).value===&#x27;auto&#x27;?&#x27;&#x27;:&#x27;none&#x27;;$(&#x27;listBox&#x27;).style.display=$(&#x27;mode&#x27;).value===&#x27;list&#x27;?&#x27;&#x27;:&#x27;none&#x27;;page=0;drawOpts();drawStyle();render()};
 $(&#x27;reset&#x27;).onclick=()=&gt;{S=Object.assign({},D);load();render()};
 document.querySelectorAll(&#x27;input,textarea&#x27;).forEach(e=&gt;e.addEventListener(&#x27;input&#x27;,render));
-drawOpts();render();
+drawOpts();drawStyle();render();
 &lt;/script&gt;&lt;/body&gt;&lt;/html&gt;
 "></iframe>
 
